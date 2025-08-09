@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسبيح وذكر الله</title>
+  <style>
+    :root{--bg:#0f1c1a;--bg2:#112624;--card:#0f2321;--edge:#1a3c37;--text:#eef8f6;--muted:#a8c9c2;--btn1:#1cc46f;--btn2:#10a557}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;min-height:100dvh;display:grid;place-items:center;font-family:system-ui,Arial;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text)}
+    .wrap{width:min(96vw,780px);padding:22px}
+    .card{background:linear-gradient(180deg,#102422,var(--card));border:1px solid var(--edge);border-radius:22px;padding:22px;text-align:center;box-shadow:0 20px 60px #0008}
+    h1{margin:0 0 10px;font-weight:900;font-size:clamp(1.1rem,2.6vw,1.4rem)}
+    .muted{color:var(--muted)}
+    .ring{width:min(74vw,300px);height:min(74vw,300px);border-radius:50%;margin:14px auto;background:conic-gradient(#34e3b0 var(--deg,0deg), #173a35 var(--deg,0deg));
+          display:grid;place-items:center;color:#fff;font-weight:900;border:10px solid #13302c;box-shadow:inset 0 0 0 1px #265d55,0 14px 36px #0007;cursor:pointer;user-select:none}
+    .ring:active{transform:scale(.99)}
+    #dhikrText{margin:8px auto 12px;line-height:1.8;text-align:center;font-size:0;opacity:0;transform:translateY(-6px);
+               transition:opacity .25s,transform .25s,font-size .25s;min-height:3.2em}
+    #dhikrText.show{font-size:clamp(.9rem,3.2vw,1.2rem);opacity:1;transform:translateY(0)}
+    #dhikrText.shake{animation:shake .30s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(3px)}50%{transform:translateX(-3px)}75%{transform:translateX(2px)}}
+    a.back{display:inline-block;margin-top:10px;color:#a8c9c2}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>تسبيح وذكر الله</h1>
+      <p class="muted">اضغط الحلقة 10 مرات، ثم تُفتح صفحة النهاية</p>
+      <div id="dhikrText">سبحان الله والحمد لله ولا إله إلا الله والله أكبر</div>
+      <div id="ring" class="ring" style="--deg:0deg"><span>اضغط هنا</span></div>
+      <div class="muted">المتبقي: <b id="left">10</b> / 10 — العدّاد: <b id="count">0</b></div>
+      <a class="back" href="index.html">↩ العودة لصفحة البداية</a>
+    </div>
+  </div>
+
+  <script>
+    const DHIKR = "سبحان الله والحمد لله ولا إله إلا الله والله أكبر";
+    const ring = document.getElementById('ring');
+    const leftEl = document.getElementById('left');
+    const countEl = document.getElementById('count');
+    const dhikrEl = document.getElementById('dhikrText');
+
+    let target=10, left=10, count=0;
+    let audioCtx=null;
+    function beep(f=760,d=90,v=0.07){
+      try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+        const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type='sine'; o.frequency.value=f; g.gain.value=v; o.connect(g).connect(audioCtx.destination);
+        const t=audioCtx.currentTime; o.start(t); g.gain.exponentialRampToValueAtTime(0.0001,t+d/1000); o.stop(t+d/1000+0.02);}catch(_){}
+    }
+    function setProgress(){ ring.style.setProperty('--deg', ((target-left)/target)*360 + 'deg'); }
+    function showDhikr(){ dhikrEl.textContent = DHIKR; dhikrEl.classList.remove('show','shake'); void dhikrEl.offsetWidth; dhikrEl.classList.add('show','shake'); }
+
+    ring.addEventListener('click', ()=>{
+      if(left<=0) return;
+      count++; left--;
+      if(navigator.vibrate) navigator.vibrate(15);
+      beep(700+Math.random()*60,70,0.08);
+      showDhikr();
+      leftEl.textContent = left; countEl.textContent = count; setProgress();
+      if(left===0) location.href = 'end.html';
+    });
+
+    setProgress();
+  </script>
+</body>
+</html>
